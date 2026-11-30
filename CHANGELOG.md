@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.12.0] Nov 30, 2026
+
+- Keep a focused widget built around a trigger through the reload (#43)
+
 ## [v0.11.0] Nov 4, 2026
 
 - Let a controller override the conventional instance variable name (#42)
@@ -143,6 +147,7 @@
   a signed endpoint that re-renders a convention-named turbo_stream template,
   and a self-registering Stimulus controller.
 
+[v0.12.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.12.0
 [v0.11.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.11.0
 [v0.10.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.10.0
 [v0.9.1]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.9.1
