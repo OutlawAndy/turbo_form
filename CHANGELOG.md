@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `dynamic:` names the resource whose page the form is on, for a form that
+  isn't on its model's own: `form_for @project, dynamic: [ @project, :harvest_connection ]`
+  re-renders `/projects/1/harvest_connection/edit`. The action is picked from
+  the form's record, `edit` once it is saved and `new` before, as for
+  `dynamic: true`. Any value other than `true` used to be ignored. (#44)
+
 ## [v0.12.0] Nov 30, 2026
 
 - Keep a focused widget built around a trigger through the reload (#43)
