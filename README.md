@@ -69,6 +69,20 @@ knows how to answer it.
 page of its model — `edit` once the record is saved — which is where
 the route concern listens.
 
+When the form sits on a page that isn't its model's own — a modal editing a
+slice of a project, say, that still saves through `ProjectsController#update` —
+name that page's resource instead, the way you'd pass it to `polymorphic_path`.
+The action is picked as for `dynamic: true`, from the form's record:
+
+```erb
+<%= form_for @project, dynamic: [ @project, :harvest_connection ] do |f| %>
+<%# a trigger re-renders /projects/1/harvest_connection/edit %>
+```
+
+Draw the route concern on that page's resource, and see
+[The conventions it leans on](#the-conventions-it-leans-on) for a controller
+whose name isn't its form's model.
+
 ### `dynamic_trigger:` on a field
 
 ```erb
@@ -179,6 +193,10 @@ class WidgetsController < ApplicationController
 end
 ```
 
+The same goes for a page named with `dynamic:`. A `HarvestConnectionsController`
+whose `edit` builds `@project` names `:project`, and its `harvest_connection_params`
+permits the fields that page edits.
+
 ### Switching an STI subclass
 
 When the submitted values include the inheritance column, the object is switched
@@ -258,8 +276,8 @@ It handles the common case well and gets out of the way otherwise.
 - **No request cancellation or loading state** beyond `aria-busy`. An overtaken
   request still runs on the server; its response is just not rendered. Write
   the action by hand when you need more — that path is still open.
-- **Resourceful pages only.** The form's URL comes from its model, so a page
-  whose `new` or `edit` isn't the model's own route has nowhere to send it.
+- **Resourceful pages only.** A trigger re-renders a `new` or `edit` page — the
+  model's own, or the one `dynamic:` names. For any other response,
   `dynamic_action:` is the way out, at the cost of writing the action and its
   stream.
 - **Not a Turbo form submission.** Turbo renders a form's response only when it

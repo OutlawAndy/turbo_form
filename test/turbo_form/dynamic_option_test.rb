@@ -7,6 +7,21 @@ class DynamicOptionTest < ActionView::TestCase
     assert_equal '/widgets/new', form_attributes(form_for(@widget, dynamic: true) { '' })['data-turbo-form-url']
   end
 
+  test 'dynamic: names the resource whose page the form is on when it is not its model’s own' do
+    assert_equal '/orders/new', form_attributes(form_for(@widget, dynamic: :order) { '' })['data-turbo-form-url']
+  end
+
+  test 'a saved record’s form is on that resource’s edit page' do
+    @widget.define_singleton_method(:persisted?) { true }
+    @widget.define_singleton_method(:to_param) { '7' }
+
+    with_routing do |routes|
+      routes.draw { resources(:widgets, only: :update) { resource :summary, only: :edit } }
+
+      assert_equal '/widgets/7/summary/edit', form_attributes(form_for(@widget, dynamic: [ @widget, :summary ]) { '' })['data-turbo-form-url']
+    end
+  end
+
   test 'form_with is wired the same way, since form_for funnels through it' do
     assert_equal '/widgets/new', form_attributes(form_with(model: @widget, dynamic: true) { '' })['data-turbo-form-url']
   end
