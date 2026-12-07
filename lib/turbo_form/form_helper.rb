@@ -16,7 +16,7 @@ module TurboForm
     # takes them at the top level. Write wherever the caller already is.
     def wire_dynamic_form(options, model)
       attributes = options.key?(:html) ? (options[:html] ||= {}) : options
-      (attributes[:data] ||= {})[:turbo_form_url] = namesake_path(model)
+      (attributes[:data] ||= {})[:turbo_form_url] = options[:dynamic] == true ? namesake_path(model) : url_for(options[:dynamic])
     end
 
     # The page the form is on, which TurboForm::Routes answers PATCH on too.

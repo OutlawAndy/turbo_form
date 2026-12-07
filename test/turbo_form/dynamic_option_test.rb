@@ -7,6 +7,11 @@ class DynamicOptionTest < ActionView::TestCase
     assert_equal '/widgets/new', form_attributes(form_for(@widget, dynamic: true) { '' })['data-turbo-form-url']
   end
 
+  test 'dynamic: names the page the form is on when it is not its model’s own' do
+    assert_equal '/orders/new', form_attributes(form_for(@widget, dynamic: [ :new, :order ]) { '' })['data-turbo-form-url']
+    assert_equal '/orders/new', form_attributes(form_for(@widget, dynamic: '/orders/new') { '' })['data-turbo-form-url']
+  end
+
   test 'form_with is wired the same way, since form_for funnels through it' do
     assert_equal '/widgets/new', form_attributes(form_with(model: @widget, dynamic: true) { '' })['data-turbo-form-url']
   end
