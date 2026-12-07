@@ -55,7 +55,7 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
 
   test 'a widget built around the trigger keeps its focus while its frame reloads' do
     visit new_widget_path
-    page.driver.set_cookie('framed', '1')
+    set_cookie('framed', '1')
     visit new_widget_path
     choose_category_in_widget 'fruit'
 
@@ -85,7 +85,7 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
 
   test 'a trigger inside a frame reloads only the frame' do
     visit new_widget_path
-    page.driver.set_cookie('framed', '1')
+    set_cookie('framed', '1')
     visit new_widget_path
 
     expect_dynamic_form_request { select 'fruit', from: 'Category' }
@@ -96,8 +96,8 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
 
   test 'a trigger inside a frame that targets the page reloads the page' do
     visit new_widget_path
-    page.driver.set_cookie('framed', '1')
-    page.driver.set_cookie('frame_target', '_top')
+    set_cookie('framed', '1')
+    set_cookie('frame_target', '_top')
     visit new_widget_path
 
     expect_dynamic_form_request { select 'fruit', from: 'Category' }
@@ -107,7 +107,7 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
 
   test "the form and its frame are busy while the trigger's request is out" do
     visit new_widget_path
-    page.driver.set_cookie('framed', '1')
+    set_cookie('framed', '1')
     visit new_widget_path
     execute_script <<~JS
       window.busy = []
@@ -176,7 +176,7 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
 
   test 'what is typed while a debounced request is out survives its response' do
     visit new_widget_path
-    page.driver.set_cookie('delay_', '0.5')
+    set_cookie('delay_', '0.5')
     execute_script %(Object.assign(document.getElementById("widget_notes").dataset, { turboFormTrigger: "", turboFormDebounce: "100" }))
     notes = find_field('Notes')
 
@@ -214,6 +214,8 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
   end
 
   private
+
+  def set_cookie(name, value) = page.driver.current_page.cookies.set(name:, value:)
 
   # Stands in for a custom select, like Tom Select: an input built beside the real select holds
   # focus, and choosing in it sets the select and fires its change.
