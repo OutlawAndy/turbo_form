@@ -16,12 +16,14 @@ module TurboForm
     # takes them at the top level. Write wherever the caller already is.
     def wire_dynamic_form(options, model)
       attributes = options.key?(:html) ? (options[:html] ||= {}) : options
-      (attributes[:data] ||= {})[:turbo_form_url] = options[:dynamic] == true ? namesake_path(model) : url_for(options[:dynamic])
+      (attributes[:data] ||= {})[:turbo_form_url] = page_path(options[:dynamic] == true ? model : options[:dynamic], model)
     end
 
-    # The page the form is on, which TurboForm::Routes answers PATCH on too.
-    def namesake_path(model)
-      polymorphic_path(model, action: Array(model).last.persisted? ? :edit : :new)
+    # The page the form is on, which TurboForm::Routes answers PATCH on too:
+    # `edit` once the form's record is saved, `new` before, as `form_for`
+    # picks `update` or `create`.
+    def page_path(page, model)
+      polymorphic_path(page, action: Array(model).last.persisted? ? :edit : :new)
     end
   end
 end

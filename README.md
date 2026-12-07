@@ -71,10 +71,12 @@ the route concern listens.
 
 When the form sits on a page that isn't its model's own — a modal editing a
 slice of a project, say, that still saves through `ProjectsController#update` —
-name that page instead. `dynamic:` takes anything `url_for` does:
+name that page's resource instead, the way you'd pass it to `polymorphic_path`.
+The action is picked as for `dynamic: true`, from the form's record:
 
 ```erb
-<%= form_for @project, dynamic: [ :edit, @project, :harvest_connection ] do |f| %>
+<%= form_for @project, dynamic: [ @project, :harvest_connection ] do |f| %>
+<%# a trigger re-renders /projects/1/harvest_connection/edit %>
 ```
 
 Draw the route concern on that page's resource, and see
