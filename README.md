@@ -104,6 +104,15 @@ the select and date families where Rails keeps HTML attributes in a separate has
 <%= f.collection_select :category_id, Category.all, :id, :name, dynamic_trigger: true %>
 ```
 
+A button trigger sends its own `name` and `value` with the form, as a submit
+button does, so a button can pick a value without a field of its own:
+
+```erb
+<%= f.button "Use #{owner.name}", type: "button", name: "project[contact_id]", value: owner.id, dynamic_trigger: true %>
+```
+
+When the form has a field of the same name, the button's value wins.
+
 ### `dynamic_debounce:` on a field
 
 ```erb

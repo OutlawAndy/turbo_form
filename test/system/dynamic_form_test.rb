@@ -63,6 +63,16 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
     assert_equal 'category-widget', evaluate_script('document.activeElement.id')
   end
 
+  test 'a button trigger sends its own name and value, as a submit button would' do
+    visit new_widget_path
+    expect_dynamic_form_request { select 'fruit', from: 'Category' }
+
+    expect_dynamic_form_request { click_on 'Vegetables' }
+
+    assert_select 'Category', selected: 'vegetable'
+    assert_select 'Flavor', options: %w[carrot pea turnip]
+  end
+
   test 'a second trigger reloads again' do
     visit new_widget_path
 
