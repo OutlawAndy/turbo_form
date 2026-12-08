@@ -6,6 +6,7 @@
   <div id="category-field">
     <%= f.label :category %>
     <%= f.select :category, @widget.categories, { include_blank: true }, dynamic_trigger: true %>
+    <%= f.button "Vegetables", type: "button", name: "widget[category]", value: "vegetable", dynamic_trigger: true %>
   </div>
 
   <div id="flavor-field">

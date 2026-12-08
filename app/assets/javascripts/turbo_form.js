@@ -32,12 +32,19 @@ class FormRefresh {
   async start() {
     this.requestStarted()
     try {
-      const response = await Turbo.fetch(this.location, { method: "PATCH", body: new FormData(this.formElement), headers: { ...this.target.headers, "X-CSRF-Token": csrfToken() } })
+      const response = await Turbo.fetch(this.location, { method: "PATCH", body: this.body, headers: { ...this.target.headers, "X-CSRF-Token": csrfToken() } })
 
       if (!this.superseded) await this.target.render(response, this.trigger)
     } finally {
       this.requestFinished()
     }
+  }
+
+  get body() {
+    const body = new FormData(this.formElement)
+    if (isButton(this.trigger) && this.trigger.name) body.append(this.trigger.name, this.trigger.value)
+
+    return body
   }
 
   requestStarted() {
@@ -186,9 +193,13 @@ function eventFor(trigger) {
   const named = trigger.dataset.turboFormTrigger
   if (named) return named
   if (trigger.localName == "select") return "change"
-  if (trigger.type == "submit" || trigger.type == "button") return "click"
+  if (isButton(trigger)) return "click"
 
   return "input"
+}
+
+function isButton(element) {
+  return element?.type == "submit" || element?.type == "button"
 }
 
 // Turbo's own busy state, which it doesn't export.
