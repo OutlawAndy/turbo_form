@@ -40,8 +40,6 @@ class FormRefresh {
     }
   }
 
-  // A button trigger sends its own name and value, as the submitter of a
-  // submission does. That's how a "Use this one" button picks a value.
   get body() {
     const body = new FormData(this.formElement)
     if (isButton(this.trigger) && this.trigger.name) body.append(this.trigger.name, this.trigger.value)
