@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.14.0] Dec 8, 2026
+
+- append trigger button name & value to form data (#47)
+- Say which params method to define when a trigger finds none (#48)
+- Split the v0.13.0 changelog entry into its two bullets (#46)
+
 ## [v0.13.0] Dec 7, 2026
 
 - `dynamic:` names the resource whose page the form is on, for a form that
@@ -157,6 +163,7 @@
   a signed endpoint that re-renders a convention-named turbo_stream template,
   and a self-registering Stimulus controller.
 
+[v0.14.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.14.0
 [v0.13.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.13.0
 [v0.12.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.12.0
 [v0.11.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.11.0
