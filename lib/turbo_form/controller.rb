@@ -40,7 +40,12 @@ module TurboForm
     end
 
     def turbo_form_resource = instance_variable_get(turbo_form_ivar)
-    def turbo_form_resource_params = send(:"#{controller_name.singularize}_params")
+    def turbo_form_resource_params
+      method = :"#{controller_name.singularize}_params"
+      return send(method) if respond_to?(method, true)
+
+      raise NoMethodError.new("A turbo_form trigger assigns #{method} to the form's object. Define #{self.class.name}##{method} to permit what the form edits.", method)
+    end
     def turbo_form_ivar = :"@#{self.class.turbo_form_resource_name || controller_name.singularize}"
 
     # Active Record saves `has_many` writers and `*_ids=` on assignment, and
