@@ -21,7 +21,7 @@ module TurboForm
     # Public, as Rails' own is. ActionController::Base's public methods are never
     # actions, so this one isn't either.
     def render(...)
-      dynamic_form_assignment if turbo_form_render?
+      turbo_form_assign
       super
     end
 
@@ -34,7 +34,12 @@ module TurboForm
       turbo_form_render? ? discarding_writes { super } : super
     end
 
-    def dynamic_form_assignment
+    # Assigns the form to what the action built, for an action that reacts to
+    # what the form holds. Does nothing on a visit, or a second time.
+    def turbo_form_assign
+      return if !turbo_form_render? || @_turbo_form_assigned
+
+      @_turbo_form_assigned = true
       resource = turbo_form_resource.extend(TurboForm::Resource).dynamic_assign(turbo_form_resource_params)
       instance_variable_set(turbo_form_ivar, resource)
     end
