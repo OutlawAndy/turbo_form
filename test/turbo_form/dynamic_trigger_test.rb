@@ -92,6 +92,20 @@ class DynamicTriggerTest < ActionView::TestCase
     assert_nil button['dynamic_action']
   end
 
+  test 'a button outside a builder triggers the form it names' do
+    button = Nokogiri::HTML5.fragment(button_tag('Add', form: 'new_widget', dynamic_trigger: true)).at('button')
+
+    assert_equal '', button['data-turbo-form-trigger']
+    assert_equal 'new_widget', button['form']
+    assert_nil button['dynamic_trigger']
+  end
+
+  test "a button trigger doesn't submit the form unless told to" do
+    assert_includes button_tag('Add', dynamic_trigger: true), 'type="button"'
+    assert_includes button_tag('Add', type: 'submit', dynamic_trigger: true), 'type="submit"'
+    assert_includes button_tag('Save'), 'type="submit"'
+  end
+
   test 'never leaks into the markup' do
     assert_not_includes render_field(:text_field, :notes, dynamic_trigger: true), 'dynamic_trigger'
     assert_not_includes render_field(:text_field, :notes, dynamic_action: '/widgets/summary'), 'dynamic_action'

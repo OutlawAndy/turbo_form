@@ -6,7 +6,7 @@
   <div id="category-field">
     <%= f.label :category %>
     <%= f.select :category, @widget.categories, { include_blank: true }, dynamic_trigger: true %>
-    <%= f.button "Vegetables", type: "button", name: "widget[category]", value: "vegetable", dynamic_trigger: true %>
+    <%= f.button "Vegetables", name: "widget[category]", value: "vegetable", dynamic_trigger: true %>
   </div>
 
   <div id="flavor-field">
@@ -14,7 +14,7 @@
     <%= f.select :flavor, @widget.flavors, {}, dynamic_action: %i[summary widgets] %>
   </div>
 
-  <%= f.button "Summarize", type: "button", dynamic_action: %i[summary widgets] %>
+  <%= f.button "Summarize", dynamic_action: %i[summary widgets] %>
   <p id="summary"></p>
 
   <%= f.label :notes %>
