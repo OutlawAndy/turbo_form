@@ -114,6 +114,33 @@ class DynamicTriggerTest < ActionView::TestCase
     assert_equal({ dynamic_trigger: true }, options)
   end
 
+  test 'turbo_form_triggered_by? is true for the field that triggered the re-render' do
+    request.headers['Turbo-Form-Trigger'] = 'widget[category]'
+
+    form_with(model: @widget, url: '/') do |f|
+      assert f.turbo_form_triggered_by?(:category)
+      assert_not f.turbo_form_triggered_by?(:flavor)
+    end
+  end
+
+  test 'turbo_form_triggered_by? tells nested rows apart' do
+    request.headers['Turbo-Form-Trigger'] = 'widget[parts_attributes][1][category]'
+
+    changed = [ 0, 1 ].map { |row| fields("widget[parts_attributes][#{row}]", model: @widget) { it.turbo_form_triggered_by?(:category).to_s } }
+
+    assert_equal %w[false true], changed
+  end
+
+  test 'turbo_form_triggered_by? recognizes a multiple select' do
+    request.headers['Turbo-Form-Trigger'] = 'widget[flavor][]'
+
+    form_with(model: @widget, url: '/') { |f| assert f.turbo_form_triggered_by?(:flavor) }
+  end
+
+  test 'turbo_form_triggered_by? is false on an ordinary visit' do
+    form_with(model: @widget, url: '/') { |f| assert_not f.turbo_form_triggered_by?(:category) }
+  end
+
   private
   def render_field(helper, ...)
     fields(model: @widget) { |f| f.public_send(helper, ...) }

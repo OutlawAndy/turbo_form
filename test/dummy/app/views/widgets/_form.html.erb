@@ -9,7 +9,7 @@
     <%= f.button "Vegetables", type: "button", name: "widget[category]", value: "vegetable", dynamic_trigger: true %>
   </div>
 
-  <div id="flavor-field">
+  <div id="flavor-field" data-category-changed="<%= f.turbo_form_triggered_by?(:category) %>">
     <%= f.label :flavor %>
     <%= f.select :flavor, @widget.flavors, {}, dynamic_action: %i[summary widgets] %>
   </div>

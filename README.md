@@ -228,6 +228,19 @@ would set up — a modal that animates open on arrival, say:
 <div data-open-on-connect="<%= !turbo_form_render? %>">
 ```
 
+### Telling which field triggered
+
+A trigger sends the whole form, so a field that depended on the old value comes
+back with it. `f.turbo_form_triggered_by?` is true while rendering for the field
+that fired, so you can drop the stale value then and keep it otherwise:
+
+```erb
+<%= f.select :state, states_for(f.object.country), selected: (f.object.state unless f.turbo_form_triggered_by?(:country)) %>
+```
+
+Ask the builder the field belongs to. In a nested form, each row's builder
+answers for its own row.
+
 ### Inside a Turbo Frame
 
 A form inside a `<turbo-frame>`, or one naming a frame with
