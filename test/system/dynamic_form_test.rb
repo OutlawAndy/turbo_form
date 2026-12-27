@@ -223,7 +223,72 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
     assert_select 'Flavor', options: %w[carrot pea turnip]
   end
 
+  test 'a submit started while a trigger is out finishes' do
+    visit new_widget_path
+    set_cookie('delay_fruit', '0.3')
+    set_cookie('delay_create', '0.8')
+
+    submit_after_choosing_fruit
+
+    assert_text "Flavor can't be blank"
+    assert_select 'Flavor', options: %w[apple banana cherry]
+  end
+
+  test 'a response arriving after a failed save leaves its errors alone' do
+    visit new_widget_path
+    set_cookie('delay_fruit', '0.8')
+
+    submit_after_choosing_fruit
+
+    assert_text "Flavor can't be blank"
+    sleep 1 # the trigger's response is in
+    assert_text "Flavor can't be blank"
+  end
+
+  test 'a debounced trigger due while a submit is out sends nothing' do
+    visit new_widget_path
+    set_cookie('delay_create', '0.8')
+    execute_script %(Object.assign(document.getElementById("widget_notes").dataset, { turboFormTrigger: "", turboFormDebounce: "100" }))
+    execute_script <<~JS
+      window.triggers = 0
+      const { fetch } = window
+      window.fetch = (url, options) => (options.method == "PATCH" && window.triggers++, fetch(url, options))
+
+      const notes = document.getElementById("widget_notes")
+      notes.dispatchEvent(new Event("input", { bubbles: true }))
+      notes.form.requestSubmit()
+    JS
+
+    assert_text "Flavor can't be blank"
+    assert_equal 0, evaluate_script('window.triggers')
+  end
+
+  test 'a trigger works again after a submit that left the form in place' do
+    visit new_widget_path
+    execute_script <<~JS
+      const flavor = document.getElementById("widget_flavor")
+      flavor.add(new Option("apple", "apple", true, true))
+      addEventListener("turbo:submit-end", ({ detail }) => window.saved = detail.success)
+      flavor.form.requestSubmit()
+    JS
+    page.document.synchronize { evaluate_script('window.saved') or raise Capybara::ElementNotFound }
+
+    expect_dynamic_form_request { select 'fruit', from: 'Category' }
+
+    assert_select 'Flavor', options: %w[apple banana cherry]
+  end
+
   private
+
+  # In one script, since Cuprite waits out the network after each action
+  def submit_after_choosing_fruit
+    execute_script <<~JS
+      const category = document.getElementById("widget_category")
+      category.value = "fruit"
+      category.dispatchEvent(new Event("change", { bubbles: true }))
+      category.form.requestSubmit()
+    JS
+  end
 
   def set_cookie(name, value) = page.driver.current_page.cookies.set(name:, value:)
 
