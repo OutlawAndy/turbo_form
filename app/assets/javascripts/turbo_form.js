@@ -14,6 +14,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 // A trigger naming a URL of its own, with data-turbo-form-action, PATCHes the
 // form there instead and renders the Turbo Stream that comes back.
 export function refresh(form, trigger) {
+  if (submitting.has(form)) return
+
   return new FormRefresh(form, trigger).start()
 }
 
@@ -69,6 +71,21 @@ const refreshes = new WeakMap()
 
 function latestRefreshes(form) {
   return refreshes.get(form) ?? refreshes.set(form, new Map).get(form)
+}
+
+// A submit has the last word on its form. Rendering a refresh while one is out
+// would have Turbo stop it, though the server may already have saved, and
+// rendering one after it failed would wipe its errors. So a submit overtakes the
+// refreshes already out, and none are sent until it ends.
+const submitting = new WeakSet()
+
+function submitStarted({ detail: { formSubmission: { formElement } } }) {
+  submitting.add(formElement)
+  refreshes.delete(formElement)
+}
+
+function submitEnded({ detail: { formSubmission: { formElement } } }) {
+  submitting.delete(formElement)
 }
 
 class PageTarget {
@@ -255,3 +272,5 @@ function keepWidget(event) {
 new TriggerObserver({ triggerFired: refresh }, document).start()
 addEventListener("turbo:before-morph-attribute", keepFocusedValue)
 addEventListener("turbo:before-morph-element", keepWidget)
+addEventListener("turbo:submit-start", submitStarted)
+addEventListener("turbo:submit-end", submitEnded)

@@ -1,6 +1,7 @@
 class WidgetsController < ApplicationController
   # Cookies rather than params, since the form reloads a URL of its own:
-  # delay_fruit slows a trigger sent with the fruit category, delay_ one sent without.
+  # delay_fruit slows a trigger sent with the fruit category, delay_ one sent without,
+  # and delay_create a save.
   before_action { sleep cookies["delay_#{params.dig(:widget, :category)}"].to_f if request.patch? }
 
   def new
@@ -8,6 +9,7 @@ class WidgetsController < ApplicationController
   end
 
   def create
+    sleep cookies[:delay_create].to_f
     @widget = Widget.new(widget_params)
 
     if @widget.valid?

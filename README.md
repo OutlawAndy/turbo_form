@@ -127,6 +127,10 @@ otherwise; every other event sends at once unless it names a wait.
 Text typed into a field while its request is out is kept when the response
 arrives, and a response overtaken by a later one to the same URL isn't rendered.
 
+Submitting the form overtakes its triggers too: a response still on its way isn't
+rendered, and a trigger fired before the submit ends sends nothing. The page
+shows what the submit answered with, a failed save's errors included.
+
 A widget built around a trigger, like a custom select that keeps its focus in an
 input of its own, is left as it is while the response renders, so it stays
 focused and open. That's the smallest element holding both the trigger and the
