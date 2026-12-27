@@ -108,10 +108,19 @@ A button trigger sends its own `name` and `value` with the form, as a submit
 button does, so a button can pick a value without a field of its own:
 
 ```erb
-<%= f.button "Use #{owner.name}", type: "button", name: "project[contact_id]", value: owner.id, dynamic_trigger: true %>
+<%= f.button "Use #{owner.name}", name: "project[contact_id]", value: owner.id, dynamic_trigger: true %>
 ```
 
-When the form has a field of the same name, the button's value wins.
+When the form has a field of the same name, the button's value wins. A button
+trigger is a `type="button"` unless you say otherwise, so it doesn't submit the
+form.
+
+A button outside the form, in a modal's header say, works through `button_tag`
+and the form's id:
+
+```erb
+<%= button_tag "Add", form: "new_project", name: "add_line", value: true, dynamic_trigger: true %>
+```
 
 ### `dynamic_debounce:` on a field
 
@@ -141,7 +150,7 @@ focus, never the form itself; the rest of the page is morphed as usual.
 ```erb
 <%= f.select :flavor, @widget.flavors, {}, dynamic_action: summary_widgets_path %>
 <%= f.text_field :zip, dynamic_action: lookup_path(form: "widget"), dynamic_trigger: :blur %>
-<%= f.button "Swap", type: "button", dynamic_action: [:swap, @estimate] %>
+<%= f.button "Swap", dynamic_action: [:swap, @estimate] %>
 ```
 
 For when the page's own render isn't the answer: the trigger PATCHes the whole
@@ -160,7 +169,11 @@ inherits from, so it works without SimpleForm being involved at all:
 ```slim
 = simple_form_for @widget, dynamic: true do |f|
   = f.input :category, input_html: { dynamic_trigger: true }
+  = f.button :button, "Swap", dynamic_trigger: true
 ```
+
+SimpleForm's `f.button` takes the kind of button first, so a trigger is a
+`:button`.
 
 ## What a trigger does
 

@@ -53,16 +53,6 @@ module TurboForm
       super(method, *hoist_trigger(options, html_options))
     end
 
-    # These two hand their options straight to the tag helper, skipping
-    # `objectify_options`, and take them first when no value is given.
-    def submit(value = nil, options = {})
-      value.is_a?(Hash) ? super(absorb_trigger(value)) : super(value, absorb_trigger(options))
-    end
-
-    def button(value = nil, options = {}, &block)
-      value.is_a?(Hash) ? super(absorb_trigger(value), &block) : super(value, absorb_trigger(options), &block)
-    end
-
     private
     # Every other field helper -- generated and hand-written alike -- passes its
     # attributes through here on the way to the tag.
