@@ -63,6 +63,37 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
     assert_equal 'category-widget', evaluate_script('document.activeElement.id')
   end
 
+  test 'a widget hears that it was morphed, whether its page or its frame reloaded' do
+    visit new_widget_path
+    [ nil, '1' ].each do |framed|
+      set_cookie('framed', framed) if framed
+      visit new_widget_path
+      execute_script <<~JS
+        window.resyncs = 0
+        const flavor = document.getElementById("flavor-field")
+        flavor.addEventListener("turbo:morph-element", ({ target }) => target == flavor && window.resyncs++)
+      JS
+
+      expect_dynamic_form_request { select 'fruit', from: 'Category' }
+
+      assert_equal 1, evaluate_script('window.resyncs')
+    end
+  end
+
+  test 'a permanent widget is left alone' do
+    visit new_widget_path
+    execute_script <<~JS
+      const widget = document.getElementById("flavor-field")
+      widget.dataset.turboPermanent = ""
+      widget.append(Object.assign(document.createElement("p"), { id: "drawn-in-the-browser" }))
+    JS
+
+    expect_dynamic_form_request { select 'fruit', from: 'Category' }
+
+    assert_selector 'h1', text: 'New fruit widget'
+    assert_selector '#drawn-in-the-browser', visible: :all
+  end
+
   test 'a button trigger sends its own name and value, as a submit button would' do
     visit new_widget_path
     expect_dynamic_form_request { select 'fruit', from: 'Category' }

@@ -184,6 +184,16 @@ The rollback is there because Active Record saves some assignments on the spot
 (`has_many` writers, `*_ids=`). A trigger exists to render, so nothing it does is
 kept — including anything else the action or its callbacks write.
 
+So a writer that creates a record leaves a dead id behind: the record is rolled
+back, but the page was rendered with its id and submits it. Build the record
+instead, and let the save create it:
+
+```ruby
+def tag_names=(names)
+  names.each { |name| tags.build(name:) }   # not tags.create or Tag.create
+end
+```
+
 ### The conventions it leans on
 
 turbo_form knows nothing about your resource beyond its controller's name.
@@ -209,6 +219,16 @@ end
 The same goes for a page named with `dynamic:`. A `HarvestConnectionsController`
 whose `edit` builds `@project` names `:project`, and its `harvest_connection_params`
 permits the fields that page edits.
+
+### A form object with its own `resolve`
+
+A route that `resolve`s the form's object has to pass on the action it is asked
+for. Otherwise a trigger is sent to `/accounts/1` rather than
+`/accounts/1/edit`, which is `update`, and saves:
+
+```ruby
+resolve("Signup") { |signup, options| [ options[:action], signup.account ].compact }
+```
 
 ### Switching an STI subclass
 
@@ -243,6 +263,53 @@ A trigger sends the form to its model's `new` or `edit` page, not to whatever
 URL the browser is on, so a trigger after rendering `:new` from a failed
 `create` still reaches the right action. The object it builds is fresh and has
 not been validated, so the error messages go away.
+
+### Widgets
+
+A morph makes the page match what the server rendered, so whatever a widget
+added in the browser is undone. Which way to keep it depends on whether the
+widget has anything to learn from the server.
+
+**It doesn't**, like a code or rich text editor: leave it out of the morph.
+
+```erb
+<div id="notes-editor" data-turbo-permanent>
+```
+
+**It does**, like a custom select whose options change: take the widget down
+before its element is morphed and build it again after. Turbo fires these events
+on every element it morphs, whether a trigger reloads the page or a frame:
+
+```erb
+<%= f.select :flavor, @widget.flavors, {}, data: {
+  controller: "fancy-select",
+  action: "turbo:before-morph-element->fancy-select#disconnect:self turbo:morph-element->fancy-select#rebuild:self"
+} %>
+```
+
+```js
+// Once the morph is over, which would otherwise remove what the widget adds beside the field
+rebuild() {
+  queueMicrotask(() => this.connect())
+}
+```
+
+`:self` matters, since the events bubble up from every element inside. Turbo's
+`turbo:morph` fires only when the whole page is morphed, so a widget relying on
+it misses a frame's reload.
+
+State set only in the browser, like a field a script disabled, is undone as well.
+Render it from the form's values instead.
+
+A trigger renders its whole page or frame, so a select with thousands of options
+that never change is rendered and sent every time. Make it permanent, and leave
+its options out of a trigger's render:
+
+```erb
+<div id="tank-select" data-turbo-permanent>
+  <%= f.select :tank_id, turbo_form_render? ? [] : Tank.pluck(:name, :id) %>
+</div>
+```
 
 ## JavaScript
 
