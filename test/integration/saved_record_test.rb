@@ -6,6 +6,8 @@ class GadgetsController < ApplicationController
 
   def new
     @gadget = Gadget.new
+    turbo_form_assign
+    @gadget.gears.build if @gadget.gears.empty?
     render layout: false
   end
 
@@ -15,7 +17,7 @@ class GadgetsController < ApplicationController
   private
   def set_gadget = @gadget = Gadget.find(params[:id])
 
-  def gadget_params = params.expect(gadget: [ :type, :name, gear_ids: [] ])
+  def gadget_params = params.expect(gadget: [ :type, :name, gear_ids: [], gears_attributes: [ [ :gadget_id ] ] ])
 end
 
 class SavedRecordTest < ActionDispatch::IntegrationTest
@@ -44,6 +46,14 @@ class SavedRecordTest < ActionDispatch::IntegrationTest
     with_gadget_routes { patch '/gadgets/new', params: { gadget: { type: 'Doohickey', name: 'fresh', gear_ids: [ gear.id ] } } }
 
     assert_select '#class', text: 'Doohickey fresh'
+    assert_select '#gears', text: '1'
+  end
+
+  test 'an action that assigns the form itself can react to what it holds' do
+    with_gadget_routes { get '/gadgets/new' }
+    assert_select '#gears', text: '1'
+
+    with_gadget_routes { patch '/gadgets/new', params: { gadget: { gears_attributes: { 0 => { gadget_id: '' } } } } }
     assert_select '#gears', text: '1'
   end
 

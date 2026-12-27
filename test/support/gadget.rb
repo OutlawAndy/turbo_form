@@ -11,6 +11,7 @@ end
 
 class Gadget < ActiveRecord::Base
   has_many :gears
+  accepts_nested_attributes_for :gears
 end
 
 class Gizmo < Gadget; end

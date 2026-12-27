@@ -210,6 +210,23 @@ The same goes for a page named with `dynamic:`. A `HarvestConnectionsController`
 whose `edit` builds `@project` names `:project`, and its `harvest_connection_params`
 permits the fields that page edits.
 
+### Reacting to what the form holds
+
+The values are assigned as the action renders. An action that needs them sooner
+calls `turbo_form_assign`, and everything after it sees the form as it stands:
+
+```ruby
+def new
+  @order = Order.new
+  turbo_form_assign
+  @order.lines.build if @order.lines.empty? || params[:add_line]
+end
+```
+
+Here a visit starts with one blank line, a trigger keeps the lines it sent, and a
+button trigger named `add_line` adds another. On a visit `turbo_form_assign`
+does nothing, so there's no need to check which one it is.
+
 ### Switching an STI subclass
 
 When the submitted values include the inheritance column, the object is switched
