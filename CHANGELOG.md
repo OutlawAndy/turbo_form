@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.15.0] Dec 28, 2026
+
+- Submitting a form while a trigger's request is out no longer cancels the submit, which could save a record twice, or wipes the errors of a failed save
+- `f.turbo_form_triggered_by?(:field)` tells a re-render which field triggered it, so a field that depended on the old value can be reset
+Readme Updates.
+
 ## [v0.14.0] Dec 8, 2026
 
 - append trigger button name & value to form data (#47)
@@ -163,6 +169,7 @@
   a signed endpoint that re-renders a convention-named turbo_stream template,
   and a self-registering Stimulus controller.
 
+[v0.15.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.15.0
 [v0.14.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.14.0
 [v0.13.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.13.0
 [v0.12.0]: https://github.com/OutlawAndy/turbo_form/releases/tag/v0.12.0
