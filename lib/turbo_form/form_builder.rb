@@ -5,6 +5,7 @@ module TurboForm
   #   f.select :category, categories, {}, dynamic_trigger: :blur
   #   f.select :flavor, flavors, {}, dynamic_action: summary_widgets_path  # stream from a URL of its own
   #   f.text_field :name, dynamic_trigger: true, dynamic_debounce: 500   # once typing pauses for 500ms
+  #   f.turbo_form_triggered_by?(:category)   # is this the re-render that field asked for?
   #
   # `dynamic_trigger:` always has to end up as a data attribute, but where it
   # *arrives* depends on the helper. Most treat their `options` hash as the tag's
@@ -61,6 +62,11 @@ module TurboForm
 
     def button(value = nil, options = {}, &block)
       value.is_a?(Hash) ? super(absorb_trigger(value), &block) : super(value, absorb_trigger(options), &block)
+    end
+
+    # A multiple select's name ends in `[]`, which `field_name` leaves off.
+    def turbo_form_triggered_by?(method)
+      @template.request.headers['Turbo-Form-Trigger']&.delete_suffix('[]') == field_name(method)
     end
 
     private

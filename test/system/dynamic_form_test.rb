@@ -73,6 +73,18 @@ class DynamicFormSystemTest < ApplicationSystemTestCase
     assert_select 'Flavor', options: %w[carrot pea turnip]
   end
 
+  test 'the form knows which field triggered the reload' do
+    visit new_widget_path
+    execute_script %(document.getElementById("widget_notes").dataset.turboFormTrigger = "")
+
+    expect_dynamic_form_request { select 'fruit', from: 'Category' }
+    assert_selector '#flavor-field[data-category-changed=true]'
+
+    execute_script %(document.getElementById("widget_notes").dataset.turboFormTrigger = "")
+    expect_dynamic_form_request { fill_in 'Notes', with: 'abc' }
+    assert_selector '#flavor-field[data-category-changed=false]'
+  end
+
   test 'a second trigger reloads again' do
     visit new_widget_path
 

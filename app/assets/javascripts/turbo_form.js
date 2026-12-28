@@ -34,12 +34,16 @@ class FormRefresh {
   async start() {
     this.requestStarted()
     try {
-      const response = await Turbo.fetch(this.location, { method: "PATCH", body: this.body, headers: { ...this.target.headers, "X-CSRF-Token": csrfToken() } })
+      const response = await Turbo.fetch(this.location, { method: "PATCH", body: this.body, headers: this.headers })
 
       if (!this.superseded) await this.target.render(response, this.trigger)
     } finally {
       this.requestFinished()
     }
+  }
+
+  get headers() {
+    return { ...this.target.headers, "X-CSRF-Token": csrfToken(), "Turbo-Form-Trigger": this.trigger?.name ?? "" }
   }
 
   get body() {
